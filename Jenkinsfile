@@ -16,11 +16,19 @@ pipeline {
             }
         }
 
+        stage('Tests + JaCoCo') {
+            steps {
+                dir('backend') {
+                    sh 'mvn test'
+                }
+            }
+        }
+
         stage('SonarQube Analysis') {
             steps {
                 dir('backend') {
                     withSonarQubeEnv('sonarqube') {
-                        sh 'mvn sonar:sonar -Dsonar.projectKey=akremzaied -Dsonar.projectName=akremzaied'
+                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=akremzaied -Dsonar.projectName=akremzaied'
                     }
                 }
             }
