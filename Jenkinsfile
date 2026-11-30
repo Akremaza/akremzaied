@@ -15,5 +15,15 @@ pipeline {
                 }
             }
         }
+
+        stage('SonarQube Analysis') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('sonarqube') {
+                        sh 'mvn sonar:sonar -Dsonar.projectKey=akremzaied -Dsonar.projectName=akremzaied'
+                    }
+                }
+            }
+        }
     }
 }
