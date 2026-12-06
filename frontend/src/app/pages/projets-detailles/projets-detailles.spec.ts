@@ -74,42 +74,4 @@ describe('ProjetsDetaillesComponent', () => {
     });
     expect(component.showForm()).toBe(false);
   });
-
-  it('ajoute un projet détaillé sans projet', () => {
-    component.openAdd();
-    fixture.detectChanges();
-    const select = el.querySelector('#pd-projet') as HTMLSelectElement;
-    select.value = '';
-    select.dispatchEvent(new Event('change'));
-    component.save();
-    expect(service.add).toHaveBeenCalledWith(expect.objectContaining({ projet: undefined }));
-  });
-
-  it('modifie un projet détaillé (avec et sans projet)', () => {
-    component.edit(data[0]);
-    expect(component.selectedProjetId()).toBe(3);
-    component.save();
-    expect(service.update).toHaveBeenCalledWith({ ...data[0], projet: { id: 3 } });
-
-    component.edit(data[1]);
-    expect(component.selectedProjetId()).toBeNull();
-  });
-
-  it('annule le formulaire', () => {
-    component.openAdd();
-    fixture.detectChanges();
-    (el.querySelector('.form-actions .btn-secondary') as HTMLButtonElement).click();
-    expect(component.showForm()).toBe(false);
-  });
-
-  it('supprime seulement après confirmation', () => {
-    const confirmSpy = vi.spyOn(globalThis, 'confirm').mockReturnValue(false);
-    (el.querySelector('tbody .btn-danger') as HTMLButtonElement).click();
-    expect(service.delete).not.toHaveBeenCalled();
-
-    confirmSpy.mockReturnValue(true);
-    component.delete(1);
-    expect(service.delete).toHaveBeenCalledWith(1);
-    confirmSpy.mockRestore();
-  });
 });

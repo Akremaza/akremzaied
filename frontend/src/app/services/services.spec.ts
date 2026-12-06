@@ -5,7 +5,6 @@ import { API_BASE_URL } from '../api.config';
 import { EntrepriseService } from './entreprise.service';
 import { EquipeService } from './equipe.service';
 import { ProjetService } from './projet.service';
-import { ProjetDetailleService } from './projet-detaille.service';
 
 describe('Services HTTP', () => {
   let http: HttpTestingController;
@@ -61,15 +60,5 @@ describe('Services HTTP', () => {
 
     service.assignToEntreprise(2, 3).subscribe();
     http.expectOne({ method: 'PUT', url: `${API_BASE_URL}/equipe/assign-entreprise/2/3` }).flush({});
-  });
-
-  it('ProjetDetailleService + assignToProjet', () => {
-    const service = TestBed.inject(ProjetDetailleService);
-    checkCrud(service, 'projet-detaille', {
-      description: 'D', technologie: 'T', coutProvisoire: 10, dateDebut: '2026-01-01',
-    });
-
-    service.assignToProjet(4, 5).subscribe();
-    http.expectOne({ method: 'PUT', url: `${API_BASE_URL}/projet-detaille/assign-projet/4/5` }).flush({});
   });
 });

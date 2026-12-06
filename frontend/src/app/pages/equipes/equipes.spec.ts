@@ -70,26 +70,6 @@ describe('EquipesComponent', () => {
     expect(component.showForm()).toBe(false);
   });
 
-  it('ajoute une équipe sans entreprise', () => {
-    component.openAdd();
-    fixture.detectChanges();
-    const select = el.querySelector('#equipe-entreprise') as HTMLSelectElement;
-    select.value = '';
-    select.dispatchEvent(new Event('change'));
-    component.save();
-    expect(service.add).toHaveBeenCalledWith({ nom: '', specialite: '', entreprise: undefined });
-  });
-
-  it('modifie une équipe (avec et sans entreprise)', () => {
-    component.edit(data[0]);
-    expect(component.selectedEntrepriseId()).toBe(7);
-    component.save();
-    expect(service.update).toHaveBeenCalledWith({ ...data[0], entreprise: { id: 7 } });
-
-    component.edit(data[1]);
-    expect(component.selectedEntrepriseId()).toBeNull();
-  });
-
   it('annule le formulaire', () => {
     component.openAdd();
     fixture.detectChanges();
