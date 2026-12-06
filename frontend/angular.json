@@ -65,7 +65,11 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageReporters": ["lcov", "text-summary"],
+            "coverageExclude": ["src/main.ts", "src/app/app.config.ts", "src/app/models/**"]
+          }
         }
       }
     }

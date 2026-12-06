@@ -24,6 +24,15 @@ pipeline {
             }
         }
 
+        stage('Tests + Coverage') {
+            steps {
+                dir('frontend') {
+                    // Vitest + couverture v8 -> coverage/frontend/lcov.info
+                    sh 'npx ng test --watch=false --coverage'
+                }
+            }
+        }
+
         stage('SonarQube Analysis') {
             steps {
                 dir('frontend') {
@@ -34,6 +43,10 @@ pipeline {
                             -Dsonar.projectName=akremzaied-front \
                             -Dsonar.sources=src \
                             -Dsonar.exclusions=**/node_modules/**,**/*.spec.ts \
+                            -Dsonar.tests=src \
+                            -Dsonar.test.inclusions=**/*.spec.ts \
+                            -Dsonar.coverage.exclusions=src/main.ts,src/app/app.config.ts,src/app/models/** \
+                            -Dsonar.javascript.lcov.reportPaths=coverage/frontend/lcov.info \
                             -Dsonar.host.url=$SONAR_HOST_URL \
                             -Dsonar.token=$SONAR_AUTH_TOKEN
                         '''
