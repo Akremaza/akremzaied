@@ -43,19 +43,22 @@ pipeline {
             steps {
                 dir('frontend') {
                     withSonarQubeEnv('sonarqube') {
-                        sh '''
-                          npx -y @sonar/scan \
-                            -Dsonar.projectKey=akremzaied-front \
-                            -Dsonar.projectName=akremzaied-front \
-                            -Dsonar.sources=src \
-                            -Dsonar.exclusions=**/node_modules/**,**/*.spec.ts \
-                            -Dsonar.tests=src \
-                            -Dsonar.test.inclusions=**/*.spec.ts \
-                            -Dsonar.coverage.exclusions=src/main.ts,src/app/app.config.ts,src/app/models/** \
-                            -Dsonar.javascript.lcov.reportPaths=coverage/frontend/lcov.info \
-                            -Dsonar.host.url=$SONAR_HOST_URL \
-                            -Dsonar.token=$SONAR_AUTH_TOKEN
-                        '''
+                        // Nouvel essai si SonarQube ne repond pas a temps
+                        retry(3) {
+                            sh '''
+                              npx -y @sonar/scan \
+                                -Dsonar.projectKey=akremzaied-front \
+                                -Dsonar.projectName=akremzaied-front \
+                                -Dsonar.sources=src \
+                                -Dsonar.exclusions=**/node_modules/**,**/*.spec.ts \
+                                -Dsonar.tests=src \
+                                -Dsonar.test.inclusions=**/*.spec.ts \
+                                -Dsonar.coverage.exclusions=src/main.ts,src/app/app.config.ts,src/app/models/** \
+                                -Dsonar.javascript.lcov.reportPaths=coverage/frontend/lcov.info \
+                                -Dsonar.host.url=$SONAR_HOST_URL \
+                                -Dsonar.token=$SONAR_AUTH_TOKEN
+                            '''
+                        }
                     }
                 }
             }
