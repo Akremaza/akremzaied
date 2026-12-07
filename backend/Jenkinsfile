@@ -1,6 +1,12 @@
 pipeline {
     agent any
 
+    environment {
+        IMAGE = 'akremzaiedd/akremzaied-backend'
+        // Connexion Docker propre a chaque job (ils tournent en parallele)
+        DOCKER_CONFIG = "${JENKINS_HOME}/.docker-${JOB_NAME}"
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -32,6 +38,42 @@ pipeline {
                     }
                 }
             }
+        }
+
+        stage('Package') {
+            steps {
+                dir('backend') {
+                    sh 'mvn package -DskipTests'
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('backend') {
+                    sh 'docker build --label project=$IMAGE -t $IMAGE:$BUILD_NUMBER -t $IMAGE:latest .'
+                }
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
+                }
+                retry(3) {
+                    sh 'docker push $IMAGE:$BUILD_NUMBER && docker push $IMAGE:latest'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            // Deconnexion + menage des anciennes images de ce projet uniquement
+            sh 'docker logout || true'
+            sh 'docker rmi $IMAGE:$BUILD_NUMBER || true'
+            sh 'docker image prune -f --filter label=project=$IMAGE || true'
         }
     }
 }
