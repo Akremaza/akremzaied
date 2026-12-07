@@ -26,10 +26,18 @@ export class ProjetsDetaillesComponent extends CrudPage<ProjetDetaille> {
     return { description: '', technologie: '', coutProvisoire: 0, dateDebut: '' };
   }
 
-  protected override payload(): ProjetDetaille {
-    const id = this.selectedProjetId();
-    return { ...this.current(), projet: id ? { id } : undefined };
+  override save() {
+    const payload: ProjetDetaille = { ...this.current(), projet: this.selectedProjetId() ? { id: this.selectedProjetId()! } : undefined };
+    const obs = this.editMode()
+      ? this.service.update(payload)
+      : this.service.add(payload);
+    obs.subscribe(() => { this.load(); this.cancel(); });
   }
+  override delete(id: number) {
+    if (confirm(this.deleteMessage))
+      this.service.delete(id).subscribe(() => this.load());
+  }
+  override cancel() { this.showForm.set(false); }
 
   override ngOnInit() { super.ngOnInit(); this.loadProjets(); }
 

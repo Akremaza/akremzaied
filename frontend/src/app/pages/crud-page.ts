@@ -23,9 +23,6 @@ export abstract class CrudPage<T extends object> implements OnInit {
   /** Valeurs initiales du formulaire (appelée avant l'initialisation des champs de la sous-classe). */
   protected abstract empty(): T;
 
-  /** Objet envoyé à l'API lors de l'enregistrement. */
-  protected payload(): T { return this.current(); }
-
   ngOnInit() { this.load(); }
 
   load() { this.service.getAll().subscribe(data => this.items.set(data)); }
@@ -35,7 +32,7 @@ export abstract class CrudPage<T extends object> implements OnInit {
   edit(item: T) { this.openForm({ ...item }, true); }
 
   save() {
-    const item = this.payload();
+    const item = this.current();
     const obs = this.editMode() ? this.service.update(item) : this.service.add(item);
     obs.subscribe(() => { this.load(); this.cancel(); });
   }

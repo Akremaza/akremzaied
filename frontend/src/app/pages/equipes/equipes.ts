@@ -23,10 +23,18 @@ export class EquipesComponent extends CrudPage<Equipe> {
 
   protected empty(): Equipe { return { nom: '', specialite: '' }; }
 
-  protected override payload(): Equipe {
-    const id = this.selectedEntrepriseId();
-    return { ...this.current(), entreprise: id ? { id } : undefined };
+  override save() {
+    const payload: Equipe = { ...this.current(), entreprise: this.selectedEntrepriseId() ? { id: this.selectedEntrepriseId()! } : undefined };
+    const obs = this.editMode()
+      ? this.service.update(payload)
+      : this.service.add(payload);
+    obs.subscribe(() => { this.load(); this.cancel(); });
   }
+  override delete(id: number) {
+    if (confirm(this.deleteMessage))
+      this.service.delete(id).subscribe(() => this.load());
+  }
+  override cancel() { this.showForm.set(false); }
 
   override ngOnInit() { super.ngOnInit(); this.loadEntreprises(); }
 
