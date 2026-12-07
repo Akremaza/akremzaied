@@ -15,7 +15,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: akremzaied-backend:1.0.0
+    image: akremzaiedd/akremzaied-backend:latest
     container_name: akremzaied-backend
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
@@ -29,7 +29,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: akremzaied-frontend:1.0.0
+    image: akremzaiedd/akremzaied-frontend:latest
     container_name: akremzaied-frontend
     ports:
       - "4200:4200"
